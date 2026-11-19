@@ -1,0 +1,19 @@
+{
+  "validation_month2": {
+    "LightGBM_TPR_at_FPR5": 0.5492,
+    "LogReg_TPR_at_FPR5": 0.5033,
+    "LightGBM_AUC": 0.887,
+    "best_iteration": 388
+  },
+  "test_month3": {
+    "LightGBM_TPR_at_FPR5": 0.5704,
+    "LightGBM_FPR": 0.0497,
+    "CI95": [
+      0.5424,
+      0.5975
+    ],
+    "LightGBM_AUC": 0.9144,
+    "LightGBM_AP": 0.1554,
+    "LogReg_TPR_at_FPR5": 0.5402
+  }
+}
