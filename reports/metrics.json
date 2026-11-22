@@ -1,19 +1,33 @@
 {
   "validation_month2": {
+    "note": "early stopping & ambang dipilih dari bulan 2 -> optimistis",
     "LightGBM_TPR_at_FPR5": 0.5492,
     "LogReg_TPR_at_FPR5": 0.5033,
     "LightGBM_AUC": 0.887,
-    "best_iteration": 388
+    "best_iteration": 388,
+    "threshold_valid": 0.03174
   },
   "test_month3": {
-    "LightGBM_TPR_at_FPR5": 0.5704,
-    "LightGBM_FPR": 0.0497,
-    "CI95": [
-      0.5424,
-      0.5975
-    ],
-    "LightGBM_AUC": 0.9144,
-    "LightGBM_AP": 0.1554,
-    "LogReg_TPR_at_FPR5": 0.5402
+    "final_fixed_threshold_from_valid": {
+      "TPR": 0.7055,
+      "FPR": 0.0898,
+      "meets_FPR_le_5pct": false
+    },
+    "flag_top5pct_per_batch": {
+      "TPR": 0.551,
+      "FPR": 0.0453
+    },
+    "ranking_ideal_threshold_exploratory": {
+      "note": "ambang dipilih dari label bulan 3 -> ukuran kemampuan memeringkat, bukan estimasi bebas tuning",
+      "LightGBM_TPR_at_FPR5": 0.5704,
+      "LightGBM_FPR": 0.0497,
+      "CI95": [
+        0.5424,
+        0.5975
+      ],
+      "LightGBM_AUC": 0.9144,
+      "LightGBM_AP": 0.1554,
+      "LogReg_TPR_at_FPR5": 0.5402
+    }
   }
 }
