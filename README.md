@@ -14,24 +14,36 @@ Bank Account Fraud (Feedzai), varian **Base**, hanya baris `month` 0–3: 547.97
 | Bagian | Bulan | Fungsi |
 |---|---|---|
 | Train | 0–1 | melatih model tahap validasi |
-| **Validasi** | 2 | early stopping & pemilihan jumlah pohon |
+| **Validasi** | 2 | early stopping, jumlah pohon, dan pemilihan ambang |
 | Train akhir | 0–2 | latih ulang model final |
-| **Uji** | 3 | skor akhir, tidak dipakai untuk tuning |
+| **Uji** | 3 | skor akhir; tidak dipakai memilih hiperparameter maupun ambang final |
 
 Split acak tidak dipakai agar tidak bocor informasi masa depan.
 
-## Skor (TPR pada FPR 5%)
-| Model | Validasi (bulan 2) | Uji (bulan 3) |
-|---|---|---|
-| Regresi logistik | 50,3% | 54,0% |
-| **LightGBM** | **54,9%** | **57,0%** (CI 95%: 54,2–59,7%) |
+## Skor (target: FPR ≤ 5%)
+**Validasi (bulan 2)** — TPR@FPR5%: regresi logistik 50,3%, **LightGBM 54,9%** (optimistis, karena early stopping dan ambang dipilih dari bulan ini).
 
-AUC uji 0,914. Catatan: ambang skor dari validasi tidak stabil di bulan berikutnya (FPR naik ke ~9%), jadi ambang di `model.pkl` dikalibrasi pada bulan terbaru dan perlu dikalibrasi ulang berkala. Pada ambang global, nasabah jujur usia 50+ tertandai jauh lebih sering daripada usia <30 (perlu dipantau).
+**Uji (bulan 3), LightGBM:**
+| Cara menentukan ambang | TPR | FPR |
+|---|---|---|
+| Ambang dari validasi, tidak diubah (**hasil final**) | 70,5% | 9,0% (melebihi 5%) |
+| Tandai 5% skor tertinggi per batch (default `predict.py`) | 55,1% | 4,5% |
+| Ambang ideal dari label bulan 3 (eksploratif, ukuran kemampuan memeringkat) | 57,0% (CI 95%: 54,2–59,7%) | 5,0% |
+
+AUC uji 0,914; baseline regresi logistik (ambang ideal) 54,0%. Skor bergeser antarbulan, sehingga ambang tetap dari validasi gagal menjaga FPR 5%. Nasabah jujur usia 50+ juga tertandai jauh lebih sering daripada usia <30 (perlu dipantau).
+
+## Aturan penandaan (`src/predict.py`)
+| Aturan | Cara kerja | Kapan dipakai | Catatan |
+|---|---|---|---|
+| **Per batch** (default) | tandai 5% skor tertinggi dalam satu batch | batch ≥ 1.000 pengajuan; tanpa label | FPR terkontrol (≲ 5%); TPR bergantung komposisi batch |
+| **Ambang tetap** (`--threshold`) | skor ≥ `threshold_valid` (0,0317) | satu pengajuan atau batch kecil | FPR bergeser (9% di bulan uji); kalibrasi ulang dengan data berlabel terbaru |
+
+Batch < 1.000 tanpa `--threshold` **ditolak** dengan peringatan, agar 1 dari N pengajuan tidak otomatis ditandai.
 
 ## Cara menjalankan
 ```bash
 pip install -r requirements.txt
 jupyter nbconvert --to notebook --execute --inplace notebooks/fraud_detection.ipynb   # atau buka & Run All
-python -m src.predict --input data/pengajuan_baru.csv --output reports/skor.csv        # pakai model.pkl
+python -m src.predict --input data/pengajuan_baru.csv --output reports/skor.csv        # pakai model.pkl (opsi: --threshold, --flag-rate)
 ```
 Struktur: `notebooks/` (notebook), `src/` (fitur & prediksi), `models/model.pkl`, `reports/` (metrics.json, ROC).

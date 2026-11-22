@@ -13,6 +13,14 @@ DROP_COLS = ["fraud_bool", "month", "device_fraud_count"]  # device_fraud_count 
 
 
 def make_features(df: pd.DataFrame) -> pd.DataFrame:
+    required = set(CAT_COLS + SENTINEL_COLS)
+    missing = sorted(required.difference(df.columns))
+    if missing:
+        raise ValueError(
+            "Kolom wajib untuk preprocessing tidak ditemukan: "
+            + ", ".join(missing)
+            + ". Pastikan CSV memakai skema data BAF Base."
+        )
     X = df.drop(columns=[c for c in DROP_COLS if c in df.columns]).copy()
     for c in SENTINEL_COLS:
         X[c + "_missing"] = (X[c] < 0).astype("int8")
