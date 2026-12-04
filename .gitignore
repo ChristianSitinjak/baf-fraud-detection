@@ -1,5 +1,13 @@
 data/*
 !data/.gitkeep
 __pycache__/
+*.pyc
+.venv/
+venv/
+.env
+.env.*
+.pytest_cache/
 .ipynb_checkpoints/
 reports/skor.csv
+*.tar.gz
+*.zip
