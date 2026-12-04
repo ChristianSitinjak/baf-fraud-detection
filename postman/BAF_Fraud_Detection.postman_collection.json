@@ -1,0 +1,388 @@
+{
+  "info": {
+    "name": "BAF Fraud Detection API",
+    "description": "Koleksi uji POST /predict (Kasus A). Set variable apiKey = API_KEY service.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "apiKey",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Health check (tanpa API key)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "pm.test('model aktif', () => pm.expect(pm.response.json().status).to.eql('ok'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Predict - ambang default",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "const b = pm.response.json();",
+              "pm.test('response case_A lengkap', () => {",
+              "  pm.expect(b).to.have.all.keys('model_name','model_version','fraud_score','is_fraud','threshold');",
+              "});",
+              "pm.test('fraud_score 0-1', () => pm.expect(b.fraud_score).to.be.within(0, 1));",
+              "pm.test('is_fraud konsisten', () => pm.expect(b.is_fraud).to.eql(b.fraud_score >= b.threshold));",
+              "pm.test('model_version 12 hex', () => pm.expect(b.model_version).to.match(/^[0-9a-f]{12}$/));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "x-api-key",
+            "value": "{{apiKey}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"income\": 0.3,\n  \"name_email_similarity\": 0.986506310633034,\n  \"prev_address_months_count\": 10,\n  \"current_address_months_count\": 25,\n  \"customer_age\": 40,\n  \"days_since_request\": 0.0067353870811739,\n  \"intended_balcon_amount\": 102.45371092469456,\n  \"payment_type\": \"AA\",\n  \"zip_count_4w\": 1059,\n  \"velocity_6h\": 13096.035018400871,\n  \"velocity_24h\": 7850.955007125409,\n  \"velocity_4w\": 6742.080561007602,\n  \"bank_branch_count_8w\": 5,\n  \"date_of_birth_distinct_emails_4w\": 5,\n  \"employment_status\": \"CB\",\n  \"credit_risk_score\": 163,\n  \"email_is_free\": 1,\n  \"housing_status\": \"BC\",\n  \"phone_home_valid\": 0,\n  \"phone_mobile_valid\": 1,\n  \"bank_months_count\": 9,\n  \"has_other_cards\": 0,\n  \"proposed_credit_limit\": 1500.0,\n  \"foreign_request\": 0,\n  \"source\": \"INTERNET\",\n  \"session_length_in_minutes\": 16.224843433978073,\n  \"device_os\": \"linux\",\n  \"keep_alive_session\": 1,\n  \"device_distinct_emails_8w\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/predict",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "predict"
+          ],
+          "query": []
+        }
+      }
+    },
+    {
+      "name": "Predict - contoh penipuan (is_fraud true)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "const b = pm.response.json();",
+              "pm.test('terdeteksi fraud', () => pm.expect(b.is_fraud).to.eql(true));",
+              "pm.test('fraud_score tinggi', () => pm.expect(b.fraud_score).to.be.above(b.threshold));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "x-api-key",
+            "value": "{{apiKey}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"income\": 0.9,\n  \"name_email_similarity\": 0.3283282519946526,\n  \"prev_address_months_count\": -1,\n  \"current_address_months_count\": 79,\n  \"customer_age\": 70,\n  \"days_since_request\": 0.0091095668753431,\n  \"intended_balcon_amount\": -0.8011456109901528,\n  \"payment_type\": \"AC\",\n  \"zip_count_4w\": 845,\n  \"velocity_6h\": 8504.451752777994,\n  \"velocity_24h\": 5912.163054130954,\n  \"velocity_4w\": 4838.365900018024,\n  \"bank_branch_count_8w\": 1,\n  \"date_of_birth_distinct_emails_4w\": 2,\n  \"employment_status\": \"CA\",\n  \"credit_risk_score\": 270,\n  \"email_is_free\": 1,\n  \"housing_status\": \"BA\",\n  \"phone_home_valid\": 0,\n  \"phone_mobile_valid\": 1,\n  \"bank_months_count\": -1,\n  \"has_other_cards\": 0,\n  \"proposed_credit_limit\": 2000.0,\n  \"foreign_request\": 0,\n  \"source\": \"INTERNET\",\n  \"session_length_in_minutes\": 2.8039270983906968,\n  \"device_os\": \"windows\",\n  \"keep_alive_session\": 0,\n  \"device_distinct_emails_8w\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/predict",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "predict"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Predict - ambang kustom 0.05",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "const b = pm.response.json();",
+              "pm.test('threshold mengikuti query', () => pm.expect(b.threshold).to.eql(0.05));",
+              "pm.test('is_fraud konsisten', () => pm.expect(b.is_fraud).to.eql(b.fraud_score >= 0.05));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "x-api-key",
+            "value": "{{apiKey}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"income\": 0.3,\n  \"name_email_similarity\": 0.986506310633034,\n  \"prev_address_months_count\": 10,\n  \"current_address_months_count\": 25,\n  \"customer_age\": 40,\n  \"days_since_request\": 0.0067353870811739,\n  \"intended_balcon_amount\": 102.45371092469456,\n  \"payment_type\": \"AA\",\n  \"zip_count_4w\": 1059,\n  \"velocity_6h\": 13096.035018400871,\n  \"velocity_24h\": 7850.955007125409,\n  \"velocity_4w\": 6742.080561007602,\n  \"bank_branch_count_8w\": 5,\n  \"date_of_birth_distinct_emails_4w\": 5,\n  \"employment_status\": \"CB\",\n  \"credit_risk_score\": 163,\n  \"email_is_free\": 1,\n  \"housing_status\": \"BC\",\n  \"phone_home_valid\": 0,\n  \"phone_mobile_valid\": 1,\n  \"bank_months_count\": 9,\n  \"has_other_cards\": 0,\n  \"proposed_credit_limit\": 1500.0,\n  \"foreign_request\": 0,\n  \"source\": \"INTERNET\",\n  \"session_length_in_minutes\": 16.224843433978073,\n  \"device_os\": \"linux\",\n  \"keep_alive_session\": 1,\n  \"device_distinct_emails_8w\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/predict?threshold=0.05",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "predict"
+          ],
+          "query": [
+            {
+              "key": "threshold",
+              "value": "0.05"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Predict - 7 fitur opsional dihilangkan",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "pm.test('tetap menghasilkan skor', () => pm.expect(pm.response.json().fraud_score).to.be.a('number'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "x-api-key",
+            "value": "{{apiKey}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"income\": 0.3,\n  \"name_email_similarity\": 0.986506310633034,\n  \"customer_age\": 40,\n  \"days_since_request\": 0.0067353870811739,\n  \"payment_type\": \"AA\",\n  \"zip_count_4w\": 1059,\n  \"velocity_24h\": 7850.955007125409,\n  \"velocity_4w\": 6742.080561007602,\n  \"bank_branch_count_8w\": 5,\n  \"date_of_birth_distinct_emails_4w\": 5,\n  \"employment_status\": \"CB\",\n  \"credit_risk_score\": 163,\n  \"email_is_free\": 1,\n  \"housing_status\": \"BC\",\n  \"phone_home_valid\": 0,\n  \"phone_mobile_valid\": 1,\n  \"has_other_cards\": 0,\n  \"proposed_credit_limit\": 1500.0,\n  \"foreign_request\": 0,\n  \"source\": \"INTERNET\",\n  \"device_os\": \"linux\",\n  \"keep_alive_session\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/predict",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "predict"
+          ],
+          "query": []
+        }
+      }
+    },
+    {
+      "name": "Negatif - fitur wajib hilang (422)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 422', () => pm.response.to.have.status(422));",
+              "pm.test('detail menyebut income', () => pm.expect(pm.response.text()).to.include('income'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "x-api-key",
+            "value": "{{apiKey}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name_email_similarity\": 0.986506310633034,\n  \"prev_address_months_count\": 10,\n  \"current_address_months_count\": 25,\n  \"customer_age\": 40,\n  \"days_since_request\": 0.0067353870811739,\n  \"intended_balcon_amount\": 102.45371092469456,\n  \"payment_type\": \"AA\",\n  \"zip_count_4w\": 1059,\n  \"velocity_6h\": 13096.035018400871,\n  \"velocity_24h\": 7850.955007125409,\n  \"velocity_4w\": 6742.080561007602,\n  \"bank_branch_count_8w\": 5,\n  \"date_of_birth_distinct_emails_4w\": 5,\n  \"employment_status\": \"CB\",\n  \"credit_risk_score\": 163,\n  \"email_is_free\": 1,\n  \"housing_status\": \"BC\",\n  \"phone_home_valid\": 0,\n  \"phone_mobile_valid\": 1,\n  \"bank_months_count\": 9,\n  \"has_other_cards\": 0,\n  \"proposed_credit_limit\": 1500.0,\n  \"foreign_request\": 0,\n  \"source\": \"INTERNET\",\n  \"session_length_in_minutes\": 16.224843433978073,\n  \"device_os\": \"linux\",\n  \"keep_alive_session\": 1,\n  \"device_distinct_emails_8w\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/predict",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "predict"
+          ],
+          "query": []
+        }
+      }
+    },
+    {
+      "name": "Negatif - kategori tidak dikenal (422)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 422', () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "x-api-key",
+            "value": "{{apiKey}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"income\": 0.3,\n  \"name_email_similarity\": 0.986506310633034,\n  \"prev_address_months_count\": 10,\n  \"current_address_months_count\": 25,\n  \"customer_age\": 40,\n  \"days_since_request\": 0.0067353870811739,\n  \"intended_balcon_amount\": 102.45371092469456,\n  \"payment_type\": \"ZZ\",\n  \"zip_count_4w\": 1059,\n  \"velocity_6h\": 13096.035018400871,\n  \"velocity_24h\": 7850.955007125409,\n  \"velocity_4w\": 6742.080561007602,\n  \"bank_branch_count_8w\": 5,\n  \"date_of_birth_distinct_emails_4w\": 5,\n  \"employment_status\": \"CB\",\n  \"credit_risk_score\": 163,\n  \"email_is_free\": 1,\n  \"housing_status\": \"BC\",\n  \"phone_home_valid\": 0,\n  \"phone_mobile_valid\": 1,\n  \"bank_months_count\": 9,\n  \"has_other_cards\": 0,\n  \"proposed_credit_limit\": 1500.0,\n  \"foreign_request\": 0,\n  \"source\": \"INTERNET\",\n  \"session_length_in_minutes\": 16.224843433978073,\n  \"device_os\": \"linux\",\n  \"keep_alive_session\": 1,\n  \"device_distinct_emails_8w\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/predict",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "predict"
+          ],
+          "query": []
+        }
+      }
+    },
+    {
+      "name": "Negatif - API key salah (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 401', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "x-api-key",
+            "value": "salah"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"income\": 0.3,\n  \"name_email_similarity\": 0.986506310633034,\n  \"prev_address_months_count\": 10,\n  \"current_address_months_count\": 25,\n  \"customer_age\": 40,\n  \"days_since_request\": 0.0067353870811739,\n  \"intended_balcon_amount\": 102.45371092469456,\n  \"payment_type\": \"AA\",\n  \"zip_count_4w\": 1059,\n  \"velocity_6h\": 13096.035018400871,\n  \"velocity_24h\": 7850.955007125409,\n  \"velocity_4w\": 6742.080561007602,\n  \"bank_branch_count_8w\": 5,\n  \"date_of_birth_distinct_emails_4w\": 5,\n  \"employment_status\": \"CB\",\n  \"credit_risk_score\": 163,\n  \"email_is_free\": 1,\n  \"housing_status\": \"BC\",\n  \"phone_home_valid\": 0,\n  \"phone_mobile_valid\": 1,\n  \"bank_months_count\": 9,\n  \"has_other_cards\": 0,\n  \"proposed_credit_limit\": 1500.0,\n  \"foreign_request\": 0,\n  \"source\": \"INTERNET\",\n  \"session_length_in_minutes\": 16.224843433978073,\n  \"device_os\": \"linux\",\n  \"keep_alive_session\": 1,\n  \"device_distinct_emails_8w\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/predict",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "predict"
+          ],
+          "query": []
+        }
+      }
+    }
+  ]
+}

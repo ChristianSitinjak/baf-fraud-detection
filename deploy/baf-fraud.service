@@ -1,0 +1,21 @@
+[Unit]
+Description=BAF Fraud Detection API
+After=network.target
+
+[Service]
+# Ganti dengan user VPS kamu (hasil perintah: whoami)
+User=ubuntu
+WorkingDirectory=/opt/baf-fraud-detection
+EnvironmentFile=/etc/baf-fraud.env
+
+# Tanpa domain/Nginx: akses langsung lewat http://IP_VPS:8000
+ExecStart=/opt/baf-fraud-detection/.venv/bin/uvicorn src.api:app --host 0.0.0.0 --port 8000
+
+# Kalau memakai Nginx sebagai reverse proxy, ganti baris ExecStart di atas menjadi:
+# ExecStart=/opt/baf-fraud-detection/.venv/bin/uvicorn src.api:app --host 127.0.0.1 --port 8000
+
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
